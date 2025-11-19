@@ -5,13 +5,11 @@ using static H3.Constants;
 using static H3.Utils;
 using NetTopologySuite.Geometries;
 using System.Runtime.CompilerServices;
-using System.Text.Json.Serialization;
 
 #nullable enable
 
 namespace H3;
 
-[JsonConverter(typeof(H3IndexJsonConverter))]
 public sealed partial class H3Index : IComparable<H3Index> {
 
     #region constants
@@ -596,7 +594,8 @@ public sealed partial class H3Index : IComparable<H3Index> {
 #if NETSTANDARD2_0
             if (!latLng.Latitude.IsFinite() || !latLng.Longitude.IsFinite()) return Invalid;
 #else
-        if (!double.IsFinite(latLng.Latitude) || !double.IsFinite(latLng.Longitude)) return Invalid;
+        if (double.IsNaN(latLng.Latitude) || double.IsInfinity(latLng.Latitude) ||
+            double.IsNaN(latLng.Longitude) || double.IsInfinity(latLng.Longitude)) return Invalid;
 #endif
         return FromFaceIJK(FaceIJK.FromGeoCoord(latLng.Longitude, latLng.Latitude, resolution), resolution);
     }

@@ -487,6 +487,6 @@ public sealed class FaceIJK {
 
     public override bool Equals(object? other) => other is FaceIJK f && this == f;
 
-    public override int GetHashCode() => HashCode.Combine(Face, Coord);
+    public override int GetHashCode() => Face.GetHashCode() ^ Coord.GetHashCode();
 
 }

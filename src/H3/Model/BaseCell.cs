@@ -117,6 +117,6 @@ public sealed class BaseCell {
         return other is BaseCell b && Cell == b.Cell;
     }
 
-    public override int GetHashCode() => HashCode.Combine(Cell);
+    public override int GetHashCode() => Cell.GetHashCode();
 
 }

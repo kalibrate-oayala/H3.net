@@ -57,6 +57,6 @@ public sealed class Vec3d {
 
     public override bool Equals(object? other) => other is Vec3d v && this == v;
 
-    public override int GetHashCode() => HashCode.Combine(X, Y, Z);
+    public override int GetHashCode() => X.GetHashCode() ^ Y.GetHashCode() ^ Z.GetHashCode();
 
 }

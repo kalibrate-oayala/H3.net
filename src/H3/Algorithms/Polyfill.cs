@@ -11,7 +11,7 @@ using NetTopologySuite.LinearReferencing;
 
 #nullable enable
 
-[assembly: InternalsVisibleTo("H3.Benchmarks")]
+[assembly: InternalsVisibleTo("H3.Benchmarks, PublicKey=e879fbb0737e4acf")]
 namespace H3.Algorithms; 
 
 internal sealed class PositiveLonFilter : ICoordinateSequenceFilter {

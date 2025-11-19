@@ -59,5 +59,5 @@ public sealed class Vec2d {
 
     public override bool Equals(object? other) => other is Vec2d v && this == v;
 
-    public override int GetHashCode() => HashCode.Combine(X, Y);
+    public override int GetHashCode() => X.GetHashCode() ^ Y.GetHashCode();
 }

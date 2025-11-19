@@ -40,5 +40,5 @@ public sealed class BaseCellRotation {
                                                   Cell == r.Cell &&
                                                   CounterClockwiseRotations == r.CounterClockwiseRotations;
 
-    public override int GetHashCode() => HashCode.Combine(Cell, CounterClockwiseRotations);
+    public override int GetHashCode() => Cell.GetHashCode() ^ CounterClockwiseRotations.GetHashCode();
 }

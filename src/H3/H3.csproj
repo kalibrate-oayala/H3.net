@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PackageVersion>4.0.0</PackageVersion>
     <AssemblyName>pocketken.H3</AssemblyName>
-    <TargetFrameworks>net6.0;netstandard2.1;netstandard2.0</TargetFrameworks>
+    <TargetFrameworks>net4.7.2</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <PackOnBuild>true</PackOnBuild>
     <PackageId>pocketken.H3</PackageId>
@@ -17,15 +17,13 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>$(PackageVersion)</Version>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>R:\VSO\References\TradeAreaSystems.CLR.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <DocumentationFile>pocketken.H3.$(PackageVersion).xml</DocumentationFile>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="NetTopologySuite" Version="2.5.0" />
-  </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework.Contains(`netstandard`))' == 'true'">
     <PackageReference Include="System.Text.Json" Version="6.0.6" />
@@ -40,6 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\NetTopologySuite\src\NetTopologySuite\NetTopologySuite.csproj" />
     <ProjectReference Include="..\H3.Data\H3.Data.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
       <OutputItemType>Analyzer</OutputItemType>
@@ -49,11 +48,11 @@
   <ItemGroup>
     <None Include="..\..\LICENSE">
       <Pack>True</Pack>
-      <PackagePath/>
+      <PackagePath />
     </None>
     <None Include="..\..\README.md">
       <Pack>True</Pack>
-      <PackagePath/>
+      <PackagePath />
     </None>
   </ItemGroup>
 

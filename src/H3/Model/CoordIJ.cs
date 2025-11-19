@@ -36,5 +36,5 @@ public sealed class CoordIJ {
         return $"({I}, {J})";
     }
 
-    public override int GetHashCode() => HashCode.Combine(I, J);
+    public override int GetHashCode() => (I, J).GetHashCode();
 }

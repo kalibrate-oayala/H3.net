@@ -31,7 +31,15 @@ public sealed class FaceOrientIJK {
                CounterClockwiseRotations == f.CounterClockwiseRotations;
     }
 
-    public override int GetHashCode() {
-        return HashCode.Combine(Face, Translate, CounterClockwiseRotations);
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = 17;
+            hash = hash * 23 + Face.GetHashCode();
+            hash = hash * 23 + (Translate != null ? Translate.GetHashCode() : 0);
+            hash = hash * 23 + CounterClockwiseRotations.GetHashCode();
+            return hash;
+        }
     }
 }

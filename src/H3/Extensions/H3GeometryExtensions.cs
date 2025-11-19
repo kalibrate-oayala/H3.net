@@ -76,7 +76,7 @@ public static class H3GeometryExtensions {
 #if NETSTANDARD2_0
                 var sinLat = Clamp(sinP1Lat * cosDist + cosP1Lat * sinDist * Math.Cos(azimuth), -1.0, 1.0);
 #else
-            var sinLat = Math.Clamp(sinP1Lat * cosDist + cosP1Lat * sinDist * Math.Cos(azimuth), -1.0, 1.0);
+            var sinLat = Clamp(sinP1Lat * cosDist + cosP1Lat * sinDist * Math.Cos(azimuth), -1.0, 1.0);
 #endif
             latitude = Math.Asin(sinLat);
 
@@ -94,8 +94,8 @@ public static class H3GeometryExtensions {
                     var sinLon = Clamp(Math.Sin(azimuth) * sinDist / cosP2Lat, -1.0, 1.0);
                     var cosLon = Clamp((cosDist - sinP1Lat * Math.Sin(latitude)) / cosP1Lat / cosP2Lat, -1.0, 1.0);
 #else
-                var sinLon = Math.Clamp(Math.Sin(azimuth) * sinDist / cosP2Lat, -1.0, 1.0);
-                var cosLon = Math.Clamp((cosDist - sinP1Lat * Math.Sin(latitude)) / cosP1Lat / cosP2Lat, -1.0, 1.0);
+                var sinLon = Clamp(Math.Sin(azimuth) * sinDist / cosP2Lat, -1.0, 1.0);
+                var cosLon = Clamp((cosDist - sinP1Lat * Math.Sin(latitude)) / cosP1Lat / cosP2Lat, -1.0, 1.0);
 #endif
                 longitude = ConstrainLongitude(center.Longitude + Math.Atan2(sinLon, cosLon));
             }
@@ -115,24 +115,32 @@ public static class H3GeometryExtensions {
     /// <param name="faceIjk">optional <see cref="FaceIJK"/> instance to re-use for the conversion</param>
     /// <param name="v3d">optional <see cref="Vec3d"/> instance to re-use for the conversion</param>
     /// <returns></returns>
-    public static H3Index ToH3Index(this Coordinate coordinate, int resolution, FaceIJK? faceIjk = default, Vec3d? v3d = default) {
-        if (resolution is < 0 or > MAX_H3_RES) return H3Index.Invalid;
+public static H3Index ToH3Index(this Coordinate coordinate, int resolution, FaceIJK? faceIjk = default, Vec3d? v3d = default) {
+    if (resolution is < 0 or > MAX_H3_RES) return H3Index.Invalid;
 #if NETSTANDARD2_0
-            if (!coordinate.X.IsFinite() || !coordinate.Y.IsFinite()) return H3Index.Invalid;
+        if (!Coordinate.IsFinite(coordinate.X) || !Coordinate.IsFinite(coordinate.Y)) return H3Index.Invalid;
 #else
-        if (!double.IsFinite(coordinate.X) || !double.IsFinite(coordinate.Y)) return H3Index.Invalid;
+        if (!(double.IsNaN(coordinate.X) || double.IsInfinity(coordinate.X)) &&
+            !(double.IsNaN(coordinate.Y) || double.IsInfinity(coordinate.Y)))
+        {
+            // valid, do nothing
+        }
+        else
+        {
+            return H3Index.Invalid;
+        }
 #endif
         return H3Index.FromFaceIJK(
-            FaceIJK.FromGeoCoord(
-                coordinate.X * M_PI_180,
-                coordinate.Y * M_PI_180,
-                resolution,
-                faceIjk,
-                v3d
-            ),
-            resolution
-        );
-    }
+        FaceIJK.FromGeoCoord(
+            coordinate.X * M_PI_180,
+            coordinate.Y * M_PI_180,
+            resolution,
+            faceIjk,
+            v3d
+        ),
+        resolution
+    );
+}
 
     /// <summary>
     /// Find all icosahedron faces intersected by a given H3 index, represented
@@ -174,13 +182,10 @@ public static class H3GeometryExtensions {
             // We may not use all of the slots in the output array,
             // so fill with invalid values to indicate unused slots
             var result = new int[index.MaximumFaceCount];
-#if NETSTANDARD2_0
-                for (var i = 0; i < index.MaximumFaceCount; i += 1) {
-                    result[i] = -1;
-                }
-#else
-            Array.Fill(result, -1);
-#endif
+            for (var i = 0; i < result.Length; i++)
+            {
+                result[i] = -1;
+            }
 
             // add each vertex face, using the output array as a hash set
             for (var i = 0; i < vertexCount; i += 1) {
@@ -315,4 +320,10 @@ public static class H3GeometryExtensions {
         return gf.CreateMultiPolygon(indices.Select(index => index.GetCellBoundary()).ToArray());
     }
 
+    private static double Clamp(double value, double min, double max)
+    {
+        if (value < min) return min;
+        if (value > max) return max;
+        return value;
+    }
 }

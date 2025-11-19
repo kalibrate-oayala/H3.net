@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 using NetTopologySuite.Geometries;
 using static H3.Constants;
 
-[assembly: InternalsVisibleTo("H3.Test")]
+[assembly: InternalsVisibleTo("H3.Test, PublicKey=e879fbb0737e4acf")]
 namespace H3; 
 
 public static class Utils {
@@ -151,11 +151,7 @@ public static class Utils {
     /// <returns></returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static bool IsNegative(double value) =>
-#if NETSTANDARD2_0
-        BitConverter.DoubleToInt64Bits(value) < 0;
-#else
-        double.IsNegative(value);
-#endif
+    BitConverter.DoubleToInt64Bits(value) < 0;
 
 #if !NET5_0_OR_GREATER
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
